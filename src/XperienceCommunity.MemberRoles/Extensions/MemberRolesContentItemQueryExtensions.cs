@@ -12,6 +12,7 @@ namespace CMS.ContentEngine
         /// </summary>
         /// <param name="builder"></param>
         /// <returns></returns>
+        [Obsolete("Migrate to using built in Xperience Member Roles and the IContentItemFieldsSource.HasAccess(ClaimsPrinciple user), unless object isn't a Content Item.", DiagnosticId = "MRMigration-001")]
         public static ContentTypeQueryParameters IncludeMemberAuthorization(this ContentTypeQueryParameters builder)
         {
             return builder.Columns(

@@ -11,6 +11,7 @@ namespace XperienceCommunity.MemberRoles.Models
     /// <param name="ContentID"></param>
     /// <param name="MemberPermissionIsSecure"></param>
     /// <param name="MemberPermissionRoleTags"></param>
+    [Obsolete("Migrate to using built in Xperience Member Roles and the IContentItemFieldsSource.HasAccess(ClaimsPrinciple user), unless object isn't a Content Item.", DiagnosticId = "MRMigration-001")]
     public record DTOWithMemberPermissionConfiguration<T>(T Model, bool MemberPermissionOverride, int ContentID, bool MemberPermissionIsSecure, string[] MemberPermissionRoleTags) : IMemberPermissionConfiguration
     {
         public bool GetCheckPermissions() => true;

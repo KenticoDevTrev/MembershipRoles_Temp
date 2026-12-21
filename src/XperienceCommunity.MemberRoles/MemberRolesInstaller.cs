@@ -16,6 +16,7 @@ namespace XperienceCommunity.MemberRoles
         private readonly IInfoProvider<TaxonomyInfo> _taxonomyInfoProvider = taxonomyInfoProvider;
         public bool InstallationRan { get; set; } = false;
 
+        [Obsolete("Migrate to using built in Xperience Member Roles and the IContentItemFieldsSource.HasAccess(ClaimsPrinciple user), unless object isn't a Content Item.", DiagnosticId = "MRMigration-001")]
         public void Install()
         {
             var resource = _resourceInfoProvider.Get("XperienceCommunity.MemberRoles") ?? new ResourceInfo();

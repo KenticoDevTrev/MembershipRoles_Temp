@@ -3,6 +3,7 @@
     /// <summary>
     /// This interface can be used for custom objects when passing through the IMemberAuthorizationFilter.  Implementing this will give the filter the required information to determine access
     /// </summary>
+    [Obsolete("Migrate to using built in Xperience Member Roles and the .HasAccess(ClaimsPrinciple user), unless object isn't a Content Item.", DiagnosticId = "MRMigration-001")]
     public interface IMemberPermissionConfiguration : IPermissionConfigurationBase
     {
         /// <summary>

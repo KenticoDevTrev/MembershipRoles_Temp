@@ -18,6 +18,7 @@ namespace Microsoft.Extensions.DependencyInjection
         /// <typeparam name="TRole">Must be or inherit the TagApplicationuserRole class</typeparam>
         /// <param name="builder"></param>
         /// <returns></returns>
+        [Obsolete("Migrate to using built in Xperience Member Roles and the IContentItemFieldsSource.HasAccess(ClaimsPrinciple user), unless object isn't a Content Item.", DiagnosticId = "MRMigration-001")]
         public static IdentityBuilder AddMemberRolesStores<TUser, TRole>(this IdentityBuilder builder) where TUser : ApplicationUser, new() where TRole : TagApplicationUserRole, new()
         {
             builder.AddRoleStore<MemberRoleRoleStore<TRole>>();

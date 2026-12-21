@@ -1,6 +1,14 @@
 
 # XperienceCommunity.MemberRoles
 
+## OBSOLETE
+
+Xperience by Kentico has finally released Member Roles as of v31.3.0 (March 23, 2026).  This includes a new `IContentItemFieldsSource.HasAccess(IPrincipleUser user)` method that you can call to filter out content.
+
+Please see [Documentation](https://docs.kentico.com/documentation/developers-and-admins/development/content-retrieval/retrieve-page-content#page-security-configuration) on how to update.
+
+Migration instructions will eventually come (once i figure out how to migrate myself, please view the repo's page for instructions).
+
 ## Description
 
 This is a community created package to allow Member Roles and permissions in Xperience by Kentico (until this logic is baked into the product).
@@ -9,11 +17,12 @@ Roles can be created, assigned to Members, and Content Items can be secured with
 
 ## Library Version Matrix
 
-This project is using [Xperience Version v31.0.0](https://docs.kentico.com/changelog).
+This project was built for projects prior to 31.3.0 (version 2.6.0), but the latest version 2.7.0 supports 32.0.2 for upgrade purposes only.
 
 | Xperience Version  | Library Version |
 | ------------------ | --------------- |
-| >= 31.0.*          | 2.6.0           |
+| >= 32.0.2          | 2.7.0           |
+|    31.0.*-31.11.1  | 2.6.0           |
 |    30.9.0-30.12.3  | 2.5.0           |
 |    30.6.*          | 2.4.0           |
 |    30.0.0-30.5.4   | 2.0.0-2.3.2     |

@@ -3,6 +3,7 @@ using XperienceCommunity.MemberRoles.Models;
 
 namespace XperienceCommunity.MemberRoles.Services
 {
+    [Obsolete("Migrate to using built in Xperience Member Roles and the .HasAccess(ClaimsPrinciple user), unless object isn't a Content Item.", DiagnosticId = "MRMigration-001")]
     public interface IMemberPermissionConfigurationService
     {
         /// <summary>
