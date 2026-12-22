@@ -15,7 +15,52 @@ I would encourage you to migrate to the Built in package as long as it's possibl
 
 Additionally for Baseline Users, the baseline will not be updated for this refresh yet.  I plan (or hope to) build an Xperience only Baseline project on .net 10 once things slow down, probably another Christmas present launch.
 
-Xperience may be creating a migration script, but it's not guarenteed.  Please let me know if you need help with migrating, I won't be migrating off until later.
+Once the table exists, you can use the below SQL to migrate:
+
+```
+  -- SET THIS FIRST
+  declare @RoleTagTaxonomyID int = 1;
+
+  -- OPTIONAL - Clear existint tables
+  delete from CMS_MemberRoleMember
+  delete from CMS_MemberRole
+
+  -- Insert new values
+  SET IDENTITY_INSERT dbo.CMS_MemberRole ON;
+  insert into CMS_MemberRole ([MemberRoleID],[MemberRoleGUID],[MemberRoleName],[MemberRoleDisplayName],[MemberRoleDescription])
+  select TagID as MemberRoleID, NEWID() as MemberRoleGuid, TagName as MemberRoleName, TagTitle as MemberRoleDisplayName, TagDescription as MemberRoleDescription
+  from CMS_Tag where TagTaxonomyID = @RoleTagTaxonomyID order by TagID
+  
+  declare @NewSeed int = (select top 1 (TagID+1) from CMS_Tag where TagTaxonomyID = @RoleTagTaxonomyID order by TagID Desc)
+  DBCC CHECKIDENT ('CMS_MemberRole', RESEED, @NewSeed);
+
+  insert into CMS_MemberRoleMember (MemberRoleMemberMemberID, MemberRoleMemberMemberRoleID)
+  select distinct MemberRoleTagMemberID as MemberRoleMemberMemberID, MemberRoleTagTagID as MemberRoleMemberMemberRoleID from XperienceCommunity_MemberRoleTag
+
+  SET IDENTITY_INSERT dbo.CMS_MemberRole OFF;
+
+
+GO
+DROP INDEX IF EXISTS [IC__MemberRoleMember_MemberIDToMemberRoleID] ON dbo.CMS_MemberRoleMember;
+
+CREATE NONCLUSTERED INDEX [IC__MemberRoleMember_MemberIDToMemberRoleID] ON [dbo].CMS_MemberRoleMember
+(
+	MemberRoleMemberMemberID ASC,
+	MemberRoleMemberMemberRoleID ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 95, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+
+GO
+DROP INDEX IF EXISTS [IC__MemberRoleMember_MemberRoleIDToMemberID] ON dbo.CMS_MemberRoleMember;
+
+CREATE NONCLUSTERED INDEX [IC__MemberRoleMember_MemberRoleIDToMemberID] ON [dbo].CMS_MemberRoleMember
+(
+	MemberRoleMemberMemberRoleID ASC,
+	MemberRoleMemberMemberID ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 95, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+```
+
 
 ## Description
 
