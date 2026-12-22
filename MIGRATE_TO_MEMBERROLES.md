@@ -1,6 +1,6 @@
 # Migrate from XperienceCommunity.MemberRoles to Xperience's Built in Member Roles
 
-Use the below scripts to migrate your data.
+Use the below scripts to migrate your data.  **ALWAYS BACK UP YOUR DATA BEFORE THIS** - Don't be 'that guy'
 
 ## Migrate Tag Roles into MemberRoles
 
@@ -17,10 +17,10 @@ This sets the MemberRoleID to be the same as the TagID, making all joining table
   delete from CMS_MemberRole
   delete from CMS_ContentItemMemberRole
 
-  -- Insert new values for MemberRoles
+  -- Insert new values for MemberRoles, keeping same GUID in case you have any Role Content Item Selectors (although may need to update logic for those...)
   SET IDENTITY_INSERT dbo.CMS_MemberRole ON;
   insert into CMS_MemberRole ([MemberRoleID],[MemberRoleGUID],[MemberRoleName],[MemberRoleDisplayName],[MemberRoleDescription])
-  select TagID as MemberRoleID, NEWID() as MemberRoleGuid, TagName as MemberRoleName, TagTitle as MemberRoleDisplayName, TagDescription as MemberRoleDescription
+  select TagID as MemberRoleID, TagGuid as MemberRoleGuid, TagName as MemberRoleName, TagTitle as MemberRoleDisplayName, TagDescription as MemberRoleDescription
   from CMS_Tag where TagTaxonomyID = @RoleTagTaxonomyID order by TagID
   
   declare @NewSeed int = (select top 1 (TagID+1) from CMS_Tag where TagTaxonomyID = @RoleTagTaxonomyID order by TagID Desc)
@@ -33,7 +33,7 @@ This sets the MemberRoleID to be the same as the TagID, making all joining table
 
 Below moves over your Member Roles, as well as recreates the performance indexes (optional)
 
-```
+``` sql
   -- Add Member Role Members
   insert into CMS_MemberRoleMember (MemberRoleMemberMemberID, MemberRoleMemberMemberRoleID)
   select distinct MemberRoleTagMemberID as MemberRoleMemberMemberID, MemberRoleTagTagID as MemberRoleMemberMemberRoleID from XperienceCommunity_MemberRoleTag
@@ -288,7 +288,44 @@ from
 ) Combined
 ) AllItems
 
+GO
+
+-- Update Specific Overrides if using the ReusableSchema
+update CI
+set ContentItemIsSecured = MemberPermissionIsSecure
+from CMS_ContentItem CI
+inner join CMS_ContentItemCommonData on ContentItemCommonDataContentItemID = ContentItemID
+where MemberPermissionOverride = 1
+
+insert into CMS_ContentItemMemberRole (ContentItemMemberRoleGUID, ContentItemMemberRoleContentItemID, ContentItemMemberRoleMemberRoleID)
+select NEWID() as ContentItemMemberRoleGUID, ContentItemCommonDataContentItemID as ContentItemMemberRoleContentItemID, TagID as ContentItemMemberRoleMemberRoleID from (
+select distinct ContentItemCommonDataContentItemID, [Identitifier] as TagGuidValue from CMS_ContentItemCommonData
+cross apply OPENJSON(MemberPermissionRoleTags)
+with ([Identitifier] uniqueidentifier '$.Identifier')
+where MemberPermissionOverride = 1 and MemberPermissionIsSecure = 1
+) items
+inner join CMS_Tag on TagGuid = TagGuidValue
+where CONCAT(ContentItemCommonDataContentItemID,'_',TagID) not in (select CONCAT(ContentItemMemberRoleContentItemID,'_',ContentItemMemberRoleMemberRoleID) from CMS_ContentItemMemberRole)
+
+GO
+
 ```
+
+## Delete Old Tables !!!CAUTION!!!
+
+When your code is migrated and you're confident that you are no longer using the tables, and you've removed the XperienceCommunity.MemberRoles packages (and any that may use it) you can remove the following tables:
+
+* `XperienceCommunity_ContentFolderRoleTag`
+* `XperienceCommunity_ContentFolderMemberPermissionSetting`
+* `XperienceCommunity_WebPageItemRoleTag`
+* `XperienceCommunity_WebPageItemMemberPermissionSetting`
+* `XperienceCommunity_MemberRoleTag`
+
+You can also remove the Reusable Schema **Member Permission Configuration** `XperienceCommunity.MemberPermissionConfiguration`, then update any Generated Classes that use it's fields:
+
+* `MemberPermissionOverride`
+* `MemberPermissionIsSecure`
+* `MemberPermissionRoleTags`
 
 ## Update Code
 
