@@ -13,53 +13,11 @@ For those who have used this package, please know that the capabilities are near
 
 I would encourage you to migrate to the Built in package as long as it's possible.  My version of the Membership Roles is still there if you need it, but I myself will be migrating off at some point.
 
-Additionally for Baseline Users, the baseline will not be updated for this refresh yet.  I plan (or hope to) build an Xperience only Baseline project on .net 10 once things slow down, probably another Christmas present launch.
+Additionally for Baseline Users, Baseline v3.0.0 still has this MemberRoles Package, but version 3.1.0 does not.  So use 3.0.0 as a step, finish migrating your data and code, then update to 3.1.0
 
-Once the table exists, you can use the below SQL to migrate:
+**TO MIGRATE YOUR DATA**: Use the script found under [MIGRATE_TO_MEMBERROLES](MIGRATE_TO_MEMBERROLES.md)
 
-```
-  -- SET THIS FIRST
-  declare @RoleTagTaxonomyID int = 1;
-
-  -- OPTIONAL - Clear existint tables
-  delete from CMS_MemberRoleMember
-  delete from CMS_MemberRole
-
-  -- Insert new values
-  SET IDENTITY_INSERT dbo.CMS_MemberRole ON;
-  insert into CMS_MemberRole ([MemberRoleID],[MemberRoleGUID],[MemberRoleName],[MemberRoleDisplayName],[MemberRoleDescription])
-  select TagID as MemberRoleID, NEWID() as MemberRoleGuid, TagName as MemberRoleName, TagTitle as MemberRoleDisplayName, TagDescription as MemberRoleDescription
-  from CMS_Tag where TagTaxonomyID = @RoleTagTaxonomyID order by TagID
-  
-  declare @NewSeed int = (select top 1 (TagID+1) from CMS_Tag where TagTaxonomyID = @RoleTagTaxonomyID order by TagID Desc)
-  DBCC CHECKIDENT ('CMS_MemberRole', RESEED, @NewSeed);
-
-  insert into CMS_MemberRoleMember (MemberRoleMemberMemberID, MemberRoleMemberMemberRoleID)
-  select distinct MemberRoleTagMemberID as MemberRoleMemberMemberID, MemberRoleTagTagID as MemberRoleMemberMemberRoleID from XperienceCommunity_MemberRoleTag
-
-  SET IDENTITY_INSERT dbo.CMS_MemberRole OFF;
-
-
-GO
-DROP INDEX IF EXISTS [IC__MemberRoleMember_MemberIDToMemberRoleID] ON dbo.CMS_MemberRoleMember;
-
-CREATE NONCLUSTERED INDEX [IC__MemberRoleMember_MemberIDToMemberRoleID] ON [dbo].CMS_MemberRoleMember
-(
-	MemberRoleMemberMemberID ASC,
-	MemberRoleMemberMemberRoleID ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 95, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-GO
-
-GO
-DROP INDEX IF EXISTS [IC__MemberRoleMember_MemberRoleIDToMemberID] ON dbo.CMS_MemberRoleMember;
-
-CREATE NONCLUSTERED INDEX [IC__MemberRoleMember_MemberRoleIDToMemberID] ON [dbo].CMS_MemberRoleMember
-(
-	MemberRoleMemberMemberRoleID ASC,
-	MemberRoleMemberMemberID ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 95, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
-GO
-```
+Note by default (unless you undo it), the script will erase any existing Member Roles and settings, so use this before you start using your Member Roles!
 
 
 ## Description
