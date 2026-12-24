@@ -330,3 +330,5 @@ You can also remove the Reusable Schema **Member Permission Configuration** `Xpe
 ## Update Code
 
 From here, make sure to look for any code that uses the old system.  You can remove the XperienceCommunity.MemberRoles packages, and if you use XperienceCommunity.Authorize.MemberRoles to version `v3.0.0` which removes the need for this.
+
+Also make sure that as you retrieve items, anywhere where the `IsSecure` was set to true to specify that in your code retrieval, as well as apply the new `.HasAccess` method.  Checking all the content types that has an `IsSecure` true or will in the future may be wise.
